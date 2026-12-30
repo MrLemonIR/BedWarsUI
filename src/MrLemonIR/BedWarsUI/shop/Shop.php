@@ -84,7 +84,7 @@ final class Shop{
                     'iron_leggings' => $entry(VanillaItems::IRON_LEGGINGS(), 'gold', 8),
                     'iron_boots' => $entry(VanillaItems::IRON_BOOTS(), 'gold', 6),
                     'diamond_chestplate' => $entry(VanillaItems::DIAMOND_CHESTPLATE(), 'emerald', 6),
-                    'diamond_leggings' => $entry(VanillaItems::DIAMOND_BOOTS(), 'emerald', 4),
+                    'diamond_leggings' => $entry(VanillaItems::DIAMOND_LEGGINGS(), 'emerald', 4),
                     'diamond_boots' => $entry(VanillaItems::DIAMOND_BOOTS(), 'emerald', 3),
                 ];
             case 'tools':
