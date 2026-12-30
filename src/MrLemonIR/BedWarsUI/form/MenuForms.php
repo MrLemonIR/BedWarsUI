@@ -23,12 +23,17 @@ final class MenuForms{
         if($arena !== null){
             $content .= "\n" . $msg->text($player, 'menu.in-arena', ['arena' => $arena->getName()]);
         }
-        $form = new SimpleForm(function(Player $player, mixed $data) : void{
-            if(!is_string($data)){
+        $keys = [];
+        $form = new SimpleForm(function(Player $player, mixed $data) use (&$keys) : void{
+            if(!is_int($data)){
+                return;
+            }
+            $key = $keys[$data] ?? null;
+            if($key === null){
                 return;
             }
             $msg = $this->plugin->getMsg();
-            switch($data){
+            switch($key){
                 case 'arenas':
                     $this->openArenaList($player);
                     break;
@@ -68,22 +73,26 @@ final class MenuForms{
         });
         $form->setTitle($msg->text($player, 'menu.title'));
         $form->setContent($content);
-        $form->addButton($msg->text($player, 'menu.play'), -1, '', 'arenas');
-        $form->addButton($msg->text($player, 'menu.quick-join'), -1, '', 'quick');
-        $form->addButton($msg->text($player, 'menu.shop'), -1, '', 'shop');
-        $form->addButton($msg->text($player, 'menu.stats'), -1, '', 'stats');
-        $form->addButton($msg->text($player, 'menu.leaderboard'), -1, '', 'leaderboard');
+        $add = static function(string $text, string $key) use ($form, &$keys) : void{
+            $form->addButton($text);
+            $keys[] = $key;
+        };
+        $add($msg->text($player, 'menu.play'), 'arenas');
+        $add($msg->text($player, 'menu.quick-join'), 'quick');
+        $add($msg->text($player, 'menu.shop'), 'shop');
+        $add($msg->text($player, 'menu.stats'), 'stats');
+        $add($msg->text($player, 'menu.leaderboard'), 'leaderboard');
         if($player->hasPermission('bedwars.setup')){
-            $form->addButton($msg->text($player, 'menu.setup'), -1, '', 'setup');
+            $add($msg->text($player, 'menu.setup'), 'setup');
         }
         if($player->hasPermission('bedwars.admin')){
-            $form->addButton($msg->text($player, 'menu.admin'), -1, '', 'admin');
+            $add($msg->text($player, 'menu.admin'), 'admin');
         }
-        $form->addButton($msg->text($player, 'menu.language'), -1, '', 'language');
+        $add($msg->text($player, 'menu.language'), 'language');
         if($arena !== null){
-            $form->addButton($msg->text($player, 'menu.leave'), -1, '', 'leave');
+            $add($msg->text($player, 'menu.leave'), 'leave');
         }
-        $form->addButton($msg->text($player, 'menu.close'), -1, '', 'close');
+        $add($msg->text($player, 'menu.close'), 'close');
         $player->sendForm($form);
     }
 
