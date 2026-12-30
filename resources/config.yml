@@ -1,0 +1,51 @@
+# BedWarsUI configuration
+# Language: en or fa (Persian)
+language: en
+
+# If true, each player gets the language that matches the game client (fa* -> fa).
+auto-language: true
+
+game:
+  # Default values used when a new arena is created.
+  default-countdown: 30
+  default-respawn: 5
+  default-game-duration: 600
+  default-sudden-death: 300
+  # Seconds between game end and arena reset.
+  end-delay: 10
+  # Seconds of protection after respawn (damage is cancelled).
+  respawn-protection: 3
+
+generators:
+  # Spawn interval in seconds per type and tier.
+  iron:
+    tier1: 1.5
+    tier2: 1.25
+    tier3: 1.0
+  gold:
+    tier1: 6.0
+    tier2: 5.0
+    tier3: 4.0
+  diamond:
+    tier1: 30.0
+    tier2: 25.0
+    tier3: 20.0
+  emerald:
+    tier1: 65.0
+    tier2: 55.0
+    tier3: 45.0
+
+# Team upgrade costs in diamonds.
+upgrades:
+  sharpness:
+    max: 2
+    costs: [2, 4]
+  protection:
+    max: 4
+    costs: [2, 4, 6, 8]
+  forge:
+    max: 2
+    costs: [2, 4]
+  trap:
+    max: 1
+    costs: [2]

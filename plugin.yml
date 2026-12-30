@@ -1,0 +1,29 @@
+name: BedWarsUI
+main: MrLemonIR\BedWarsUI\BedWarsPlugin
+version: 1.0.0
+api: 5.0.0
+author: MrLemonIR
+description: Full-featured, UI-driven BedWars plugin with FormAPI
+website: https://github.com/MrLemonIR/BedWarsUI
+depend:
+  - FormAPI
+
+commands:
+  bw:
+    description: BedWars main command
+    usage: "/bw [menu|join|leave|stats|leaderboard|setup|admin|lang]"
+    aliases:
+      - bedwars
+    permission: bedwars.command
+    permission-message: "You do not have permission to use this command."
+
+permissions:
+  bedwars.command:
+    description: Allows using /bw
+    default: true
+  bedwars.setup:
+    description: Allows opening the arena setup wizard
+    default: op
+  bedwars.admin:
+    description: Allows admin actions and force start/stop
+    default: op
