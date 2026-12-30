@@ -74,7 +74,8 @@ final class Msg{
             return $override;
         }
         if((bool) $this->plugin->getConfig()->get('auto-language', true)){
-            if(str_starts_with(strtolower($player->getLocale()), 'fa')){
+            $locale = strtolower($player->getLocale());
+            if(str_starts_with($locale, 'fa')){
                 return 'fa';
             }
         }
@@ -91,7 +92,7 @@ final class Msg{
         $player->sendMessage($this->prefix($lang) . $this->get($key, $params, $lang));
     }
 
-    public function getForLang(string $lang, string $key, array $params = []) : string{
-        return $this->prefix($lang) . $this->get($key, $params, $lang);
+    public function sendRaw(Player $player, string $text) : void{
+        $player->sendMessage($text);
     }
 }

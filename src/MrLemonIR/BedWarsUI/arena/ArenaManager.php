@@ -14,33 +14,31 @@ final class ArenaManager{
     private array $arenas = [];
 
     public function __construct(private BedWarsPlugin $plugin){
-        $this->load();
-    }
-
-    public function load() : void{
-        $this->config = new Config($this->plugin->getDataFolder() . 'arenas.yml', Config::YAML, ['arenas' => []]);
-        $this->arenas = [];
-        /** @var array<string, mixed> $raw */
-        $raw = (array) $this->config->get('arenas', []);
-        foreach($raw as $name => $data){
-            if(is_array($data)){
-                $arena = Arena::fromArray((string) $name, $data, $this->plugin);
-                $this->arenas[$arena->getName()] = $arena;
+        $file = $plugin->getDataFolder() . 'arenas.yml';
+        if(!is_file($file)){
+            $plugin->saveResource('arenas.yml');
+        }
+        $this->config = new Config($file, Config::YAML, ['arenas' => []]);
+        $data = $this->config->get('arenas', []);
+        if(is_array($data)){
+            foreach($data as $name => $arenaData){
+                if(is_string($name) && is_array($arenaData)){
+                    $this->arenas[$name] = new Arena($plugin, $name, $arenaData);
+                }
             }
         }
     }
 
-    public function reload() : void{
-        $this->load();
-    }
-
-    public function saveAll() : void{
-        $out = [];
-        foreach($this->arenas as $arena){
-            $out[$arena->getName()] = $arena->toArray();
+    public function getArena(string $name) : ?Arena{
+        if(isset($this->arenas[$name])){
+            return $this->arenas[$name];
         }
-        $this->config->set('arenas', $out);
-        $this->config->save();
+        foreach($this->arenas as $arenaName => $arena){
+            if(strcasecmp($arenaName, $name) === 0){
+                return $arena;
+            }
+        }
+        return null;
     }
 
     /** @return array<string, Arena> */
@@ -48,29 +46,16 @@ final class ArenaManager{
         return $this->arenas;
     }
 
-    public function getArena(string $name) : ?Arena{
-        foreach($this->arenas as $arena){
-            if(strcasecmp($arena->getName(), $name) === 0){
-                return $arena;
-            }
-        }
-        return null;
-    }
-
-    public function createArena(string $name, string $world, string $mode, int $teamCount) : ?Arena{
-        if($this->getArena($name) !== null || $this->plugin->getServer()->getWorldManager()->getWorldByName($world) === null){
+    public function createArena(string $name, string $worldName) : ?Arena{
+        if(trim($name) === '' || isset($this->arenas[$name])){
             return null;
         }
-        $config = $this->plugin->getConfig();
-        $arena = new Arena($name, $world, $this->plugin);
-        $arena->setMode($mode);
-        $arena->setTeamCount($teamCount);
-        $arena->setCountdown((int) $config->get('game.default-countdown', 30));
-        $arena->setRespawnTime((int) $config->get('game.default-respawn', 5));
-        $arena->setGameDuration((int) $config->get('game.default-game-duration', 600));
-        $arena->setSuddenDeath((int) $config->get('game.default-sudden-death', 300));
-        $this->arenas[$arena->getName()] = $arena;
-        $this->saveAll();
+        if($this->plugin->getServer()->getWorldManager()->getWorldByName($worldName) === null){
+            return null;
+        }
+        $arena = new Arena($this->plugin, $name, ['world' => $worldName]);
+        $this->arenas[$name] = $arena;
+        $this->save();
         return $arena;
     }
 
@@ -79,39 +64,56 @@ final class ArenaManager{
         if($arena === null){
             return false;
         }
-        if($arena->isRunning()){
-            $arena->forceStop();
-        }
+        $arena->shutdown();
         unset($this->arenas[$arena->getName()]);
-        $this->saveAll();
+        $this->save();
         return true;
     }
 
-    public function getArenaOf(Player $player) : ?Arena{
+    public function getArenaByPlayer(Player $player) : ?Arena{
         foreach($this->arenas as $arena){
-            if($arena->hasPlayer($player)){
+            if($arena->isInArena($player)){
                 return $arena;
             }
         }
         return null;
     }
 
-    public function getJoinableArena(Player $player) : ?Arena{
+    public function findJoinableArena() : ?Arena{
         $best = null;
         foreach($this->arenas as $arena){
-            if(!$arena->isEnabled() || !$arena->isReady() || !$arena->isWaiting()){
+            if(!$arena->isEnabled() || !$arena->isWaiting() || $arena->getLobby() === null){
                 continue;
             }
-            if($arena->isFull()){
+            if($arena->getPlayerCount() >= $arena->getMaxPlayers()){
                 continue;
-            }
-            if($arena->hasPlayer($player)){
-                return $arena;
             }
             if($best === null || $arena->getPlayerCount() > $best->getPlayerCount()){
                 $best = $arena;
             }
         }
         return $best;
+    }
+
+    public function tickAll() : void{
+        foreach($this->arenas as $arena){
+            $arena->tick();
+        }
+    }
+
+    public function save() : void{
+        $out = [];
+        foreach($this->arenas as $name => $arena){
+            $out[$name] = $arena->toArray();
+        }
+        $this->config->set('arenas', $out);
+        $this->config->save();
+    }
+
+    public function shutdown() : void{
+        foreach($this->arenas as $arena){
+            $arena->shutdown();
+        }
+        $this->save();
     }
 }

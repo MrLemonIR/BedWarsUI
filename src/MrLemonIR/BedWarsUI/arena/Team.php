@@ -4,73 +4,69 @@ declare(strict_types=1);
 
 namespace MrLemonIR\BedWarsUI\arena;
 
+use pocketmine\block\utils\DyeColor;
+use pocketmine\entity\Location;
 use pocketmine\math\Vector3;
 
 final class Team{
-    /** @var list<string> */
-    private array $players = [];
-    private bool $bedAlive = true;
-    private int $upgradeSharpness = 0;
-    private int $upgradeProtection = 0;
-    private int $upgradeForge = 0;
-    private bool $trapActive = false;
-    private bool $trapTriggered = false;
+    /** @var array<string, true> */
+    public array $members = [];
+
+    public bool $bedAlive = true;
+    public int $sharpness = 0;
+    public int $protection = 0;
+    public int $forgeLevel = 0;
+    public bool $trap = false;
 
     public function __construct(
-        private string $id,
-        private string $name,
-        private string $color
+        public readonly string $id,
+        public string $name,
+        public string $color,
+        public ?Location $spawn = null,
+        public ?Vector3 $bed = null,
+        public ?Location $forge = null
     ){}
 
-    public function getId() : string{ return $this->id; }
-    public function getName() : string{ return $this->name; }
-    public function setName(string $name) : void{ $this->name = $name; }
-    public function getColor() : string{ return $this->color; }
-    public function setColor(string $color) : void{ $this->color = $color; }
-
-    /** @return list<string> */
-    public function getPlayers() : array{ return $this->players; }
-    public function addPlayer(string $player)
-    : void{
-        $player = strtolower($player);
-        if(!in_array($player, $this->players, true)){
-            $this->players[] = $player;
-        }
+    public static function colorByName(string $name) : DyeColor{
+        return match(strtolower($name)){
+            'red' => DyeColor::RED(),
+            'blue' => DyeColor::BLUE(),
+            'green', 'lime' => DyeColor::LIME(),
+            'yellow' => DyeColor::YELLOW(),
+            'aqua', 'light_blue' => DyeColor::LIGHT_BLUE(),
+            'white' => DyeColor::WHITE(),
+            'pink' => DyeColor::PINK(),
+            'purple' => DyeColor::PURPLE(),
+            'orange' => DyeColor::ORANGE(),
+            'cyan' => DyeColor::CYAN(),
+            'magenta' => DyeColor::MAGENTA(),
+            'gray' => DyeColor::GRAY(),
+            'black' => DyeColor::BLACK(),
+            'brown' => DyeColor::BROWN(),
+            default => DyeColor::WHITE(),
+        };
     }
-    public function removePlayer(string $player) : void{
-        $player = strtolower($player);
-        $index = array_search($player, $this->players, true);
-        if($index !== false){
-            array_splice($this->players, $index, 1);
-        }
+
+    /** @return string[] */
+    public static function colorNames() : array{
+        return ['red', 'blue', 'green', 'yellow', 'aqua', 'white', 'pink', 'purple', 'orange', 'cyan', 'magenta', 'gray', 'black', 'brown'];
     }
-    public function hasPlayer(string $player) : bool{
-        return in_array(strtolower($player), $this->players, true);
+
+    public function getDyeColor() : DyeColor{
+        return self::colorByName($this->color);
     }
-    public function getPlayerCount() : int{ return count($this->players); }
 
-    public function isBedAlive() : bool{ return $this->bedAlive; }
-    public function setBedAlive(bool $alive) : void{ $this->bedAlive = $alive; }
+    public function getMemberCount() : int{
+        return count($this->members);
+    }
 
-    public function getUpgradeSharpness() : int{ return $this->upgradeSharpness; }
-    public function setUpgradeSharpness(int $level) : void{ $this->upgradeSharpness = $level; }
-    public function getUpgradeProtection() : int{ return $this->upgradeProtection; }
-    public function setUpgradeProtection(int $level) : void{ $this->upgradeProtection = $level; }
-    public function getUpgradeForge() : int{ return $this->upgradeForge; }
-    public function setUpgradeForge(int $level) : void{ $this->upgradeForge = $level; }
-    public function isTrapActive() : bool{ return $this->trapActive; }
-    public function setTrapActive(bool $active) : void{ $this->trapActive = $active; }
-    public function isTrapTriggered() : bool{ return $this->trapTriggered; }
-    public function setTrapTriggered(bool $triggered) : void{ $this->trapTriggered = $triggered; }
-
-    public function reset() : void{
-        $this->players = [];
+    public function resetRuntime() : void{
         $this->bedAlive = true;
-        $this->upgradeSharpness = 0;
-        $this->upgradeProtection = 0;
-        $this->upgradeForge = 0;
-        $this->trapActive = false;
-        $this->trapTriggered = false;
+        $this->sharpness = 0;
+        $this->protection = 0;
+        $this->forgeLevel = 0;
+        $this->trap = false;
+        $this->members = [];
     }
 
     /** @return array<string, mixed> */
@@ -79,6 +75,20 @@ final class Team{
             'id' => $this->id,
             'name' => $this->name,
             'color' => $this->color,
+            'spawn' => $this->spawn === null ? null : Arena::encodeLocation($this->spawn),
+            'bed' => $this->bed === null ? null : Arena::encodeVector($this->bed),
+            'forge' => $this->forge === null ? null : Arena::encodeLocation($this->forge),
         ];
+    }
+
+    /** @param array<string, mixed> $data */
+    public static function fromArray(array $data, Arena $arena) : self{
+        $id = is_string($data['id'] ?? null) ? $data['id'] : 't1';
+        $name = is_string($data['name'] ?? null) ? $data['name'] : ucfirst($id);
+        $color = is_string($data['color'] ?? null) ? $data['color'] : 'white';
+        $spawn = is_array($data['spawn'] ?? null) ? Arena::decodeLocation($arena->getPlugin(), $data['spawn']) : null;
+        $bed = is_array($data['bed'] ?? null) ? Arena::decodeVector($data['bed']) : null;
+        $forge = is_array($data['forge'] ?? null) ? Arena::decodeLocation($arena->getPlugin(), $data['forge']) : null;
+        return new self($id, $name, $color, $spawn, $bed, $forge);
     }
 }
