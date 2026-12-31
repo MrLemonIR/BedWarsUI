@@ -8,6 +8,7 @@ use jojoe77777\FormAPI\CustomForm;
 use jojoe77777\FormAPI\SimpleForm;
 use MrLemonIR\BedWarsUI\arena\Arena;
 use MrLemonIR\BedWarsUI\BedWarsPlugin;
+use MrLemonIR\BedWarsUI\shop\Shop;
 use pocketmine\player\Player;
 
 final class MenuForms{
@@ -120,7 +121,7 @@ final class MenuForms{
             return;
         }
         $msg = $this->plugin->getMsg();
-        $categories = \MrLemonIR\BedWarsUI\shop\Shop::CATEGORIES;
+        $categories = Shop::CATEGORIES;
         $form = new SimpleForm(function(Player $player, mixed $data) use ($categories) : void{
             if(!is_int($data)){
                 return;
