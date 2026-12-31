@@ -56,10 +56,6 @@ final class Team{
         return self::colorByName($this->color);
     }
 
-    public function getMemberCount() : int{
-        return count($this->members);
-    }
-
     public function resetRuntime() : void{
         $this->bedAlive = true;
         $this->sharpness = 0;

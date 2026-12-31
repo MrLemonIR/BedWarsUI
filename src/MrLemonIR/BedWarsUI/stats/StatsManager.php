@@ -132,8 +132,4 @@ final class StatsManager{
         $this->config->save();
         $this->dirty = false;
     }
-
-    public function saveIfDirty() : void{
-        $this->save();
-    }
 }

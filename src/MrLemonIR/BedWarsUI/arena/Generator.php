@@ -48,10 +48,6 @@ final class Generator{
         return $this->teamId;
     }
 
-    public function isTeamGenerator() : bool{
-        return $this->teamId !== null;
-    }
-
     public function getItem() : Item{
         return match($this->type){
             self::TYPE_GOLD => VanillaItems::GOLD_INGOT(),

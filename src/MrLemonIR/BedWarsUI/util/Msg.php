@@ -91,8 +91,4 @@ final class Msg{
         $lang = $this->langOf($player);
         $player->sendMessage($this->prefix($lang) . $this->get($key, $params, $lang));
     }
-
-    public function sendRaw(Player $player, string $text) : void{
-        $player->sendMessage($text);
-    }
 }

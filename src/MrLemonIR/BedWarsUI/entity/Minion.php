@@ -9,6 +9,7 @@ use pocketmine\entity\Living;
 use pocketmine\entity\Location;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\math\Vector3;
 use pocketmine\player\Player;
 
 abstract class Minion extends Living{
@@ -61,7 +62,7 @@ abstract class Minion extends Living{
         }
         $target = $arena->findNearestEnemyPlayer($this->getWorld(), $this->getLocation(), $teamId, $this->followRange);
         if($target === null){
-            $this->motion = new \pocketmine\math\Vector3(0, $this->motion->y, 0);
+            $this->motion = new Vector3(0, $this->motion->y, 0);
             return;
         }
         $from = $this->getLocation();
@@ -74,10 +75,10 @@ abstract class Minion extends Living{
             $nx = $from->x + ($dx / $horizontal) * $step;
             $nz = $from->z + ($dz / $horizontal) * $step;
             $ny = $from->y;
-            $blockAhead = $this->getWorld()->getBlock(new \pocketmine\math\Vector3((int) floor($nx), (int) floor($ny) + 1, (int) floor($nz)));
+            $blockAhead = $this->getWorld()->getBlock(new Vector3((int) floor($nx), (int) floor($ny) + 1, (int) floor($nz)));
             if($blockAhead->isSolid()){
                 $ny += 1.0;
-            } elseif($this->getWorld()->getBlock(new \pocketmine\math\Vector3((int) floor($nx), (int) floor($ny) - 1, (int) floor($nz)))->isSolid() === false && $horizontal > 2.0){
+            } elseif($this->getWorld()->getBlock(new Vector3((int) floor($nx), (int) floor($ny) - 1, (int) floor($nz)))->isSolid() === false && $horizontal > 2.0){
                 $ny -= 1.0;
             }
             $this->teleport(new Location($nx, $ny, $nz, $this->getWorld(), $from->yaw, $from->pitch));
