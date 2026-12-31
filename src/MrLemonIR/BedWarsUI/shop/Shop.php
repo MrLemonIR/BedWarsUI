@@ -213,18 +213,13 @@ final class Shop{
             if(!is_array($costs)){
                 $costs = [];
             }
-            $level = 0;
-            if($team !== null){
-                if($id === 'sharpness'){
-                    $level = $team->sharpness;
-                } elseif($id === 'protection'){
-                    $level = $team->protection;
-                } elseif($id === 'forge'){
-                    $level = $team->forgeLevel;
-                } elseif($id === 'trap'){
-                    $level = $team->trap ? 1 : 0;
-                }
-            }
+            $level = $team === null ? 0 : match($id){
+                'sharpness' => $team->sharpness,
+                'protection' => $team->protection,
+                'forge' => $team->forgeLevel,
+                'trap' => $team->trap ? 1 : 0,
+                default => 0,
+            };
             $cost = ($level < $max && isset($costs[$level]) && is_numeric($costs[$level])) ? (int) $costs[$level] : null;
             $result[] = ['id' => $id, 'level' => $level, 'max' => $max, 'cost' => $cost];
         }

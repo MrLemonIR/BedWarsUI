@@ -7,6 +7,7 @@ namespace MrLemonIR\BedWarsUI\listener;
 use MrLemonIR\BedWarsUI\arena\Arena;
 use MrLemonIR\BedWarsUI\BedWarsPlugin;
 use MrLemonIR\BedWarsUI\entity\Minion;
+use pocketmine\block\VanillaBlocks;
 use pocketmine\event\block\BlockBreakEvent;
 use pocketmine\event\block\BlockPlaceEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
@@ -20,11 +21,12 @@ use pocketmine\event\player\PlayerItemUseEvent;
 use pocketmine\event\player\PlayerMoveEvent;
 use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\event\player\PlayerRespawnEvent;
-use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 use pocketmine\math\Vector3;
 use pocketmine\player\Player;
 use pocketmine\scheduler\ClosureTask;
+use pocketmine\world\Explosion;
+use pocketmine\world\Position;
 
 final class GameListener implements Listener{
     public function __construct(private BedWarsPlugin $plugin){}
@@ -103,8 +105,8 @@ final class GameListener implements Listener{
         $world = $player->getWorld();
         $direction = $player->getDirectionVector()->multiply(6);
         $target = $player->getEyePos()->add($direction->getX(), $direction->getY(), $direction->getZ());
-        $position = new \pocketmine\world\Position($target->getX(), $target->getY(), $target->getZ(), $world);
-        $explosion = new \pocketmine\world\Explosion($position, 2.5, $player);
+        $position = new Position($target->getX(), $target->getY(), $target->getZ(), $world);
+        $explosion = new Explosion($position, 2.5, $player);
         $explosion->explodeB();
     }
 
@@ -122,7 +124,7 @@ final class GameListener implements Listener{
             return;
         }
         $item = $event->getItem();
-        $isTnt = $item->getTypeId() === \pocketmine\block\VanillaBlocks::TNT()->asItem()->getTypeId();
+        $isTnt = $item->getTypeId() === VanillaBlocks::TNT()->asItem()->getTypeId();
         foreach($event->getTransaction()->getBlocks() as [$x, $y, $z, $block]){
             $pos = new Vector3((int) $x, (int) $y, (int) $z);
             if(!$arena->canModifyBlock($player, $pos)){
@@ -301,7 +303,7 @@ final class GameListener implements Listener{
             $arena->leave($player, true);
         }
         $this->plugin->getMsg()->clearOverride($player);
-        $this->plugin->getStats()->saveIfDirty();
+        $this->plugin->getStats()->save();
     }
 
     private function isArenaWorld(Player $player) : bool{
