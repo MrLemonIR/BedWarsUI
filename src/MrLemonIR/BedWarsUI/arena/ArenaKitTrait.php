@@ -1,13 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace MrLemonIR\BedWarsUI\arena;
-use MrLemonIR\BedWarsUI\BedWarsPlugin;
 use MrLemonIR\BedWarsUI\entity\IronGolem;
-use MrLemonIR\BedWarsUI\entity\Minion;
 use MrLemonIR\BedWarsUI\entity\Silverfish;
+use pocketmine\block\utils\DyeColor;
 use pocketmine\block\VanillaBlocks;
-use pocketmine\entity\effect\EffectInstance;
-use pocketmine\entity\effect\VanillaEffects;
 use pocketmine\entity\Location;
 use pocketmine\entity\object\PrimedTNT;
 use pocketmine\item\Armor;
@@ -17,9 +14,7 @@ use pocketmine\item\Item;
 use pocketmine\item\Sword;
 use pocketmine\item\VanillaItems;
 use pocketmine\math\Vector3;
-use pocketmine\player\GameMode;
 use pocketmine\player\Player;
-use pocketmine\plugin\PluginBase;
 use pocketmine\world\Position;
 use pocketmine\world\World;
 trait ArenaKitTrait{
@@ -47,9 +42,6 @@ trait ArenaKitTrait{
 	}
 	public function untrackPlacedBlock(Vector3 $position) : void{
 		unset($this->placedBlocks[self::blockKey($position)]);
-	}
-	public function getPlacedBlocks() : array{
-		return $this->placedBlocks;
 	}
 	public function isVoidPosition(Vector3 $position) : bool{
 		return $position->getY() < $this->voidY;
@@ -183,7 +175,7 @@ trait ArenaKitTrait{
 		$world = $player->getWorld();
 		$base = $player->getPosition();
 		$center = new Vector3($base->getFloorX(), $base->getFloorY(), $base->getFloorZ());
-		$wool = VanillaBlocks::WOOL()->setColor($this->getPlayerTeam($player)?->getDyeColor() ?? \pocketmine\block\utils\DyeColor::WHITE());
+		$wool = VanillaBlocks::WOOL()->setColor($this->getPlayerTeam($player)?->getDyeColor() ?? DyeColor::WHITE());
 		$ladder = VanillaBlocks::LADDER();
 		$placed = 0;
 		for($dy = 0; $dy <= 3; $dy++){
@@ -263,16 +255,6 @@ trait ArenaKitTrait{
 			}
 		}
 		return $result;
-	}
-	public function broadcastRaw(string $text, array $params = []) : void{
-		$msg = $this->plugin->getMsg();
-		$names = array_unique(array_merge(array_keys($this->players), array_keys($this->spectators)));
-		foreach($names as $name){
-			$player = $this->plugin->getServer()->getPlayerExact($name);
-			if($player !== null){
-				$player->sendMessage($msg->text($player, $text, $params));
-			}
-		}
 	}
 	public function broadcast(string $key, array $params = []) : void{
 		$msg = $this->plugin->getMsg();
