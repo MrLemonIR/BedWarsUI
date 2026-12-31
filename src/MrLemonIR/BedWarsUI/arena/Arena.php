@@ -2,24 +2,10 @@
 declare(strict_types=1);
 namespace MrLemonIR\BedWarsUI\arena;
 use MrLemonIR\BedWarsUI\BedWarsPlugin;
-use MrLemonIR\BedWarsUI\entity\IronGolem;
-use MrLemonIR\BedWarsUI\entity\Minion;
-use MrLemonIR\BedWarsUI\entity\Silverfish;
-use pocketmine\block\VanillaBlocks;
-use pocketmine\entity\effect\EffectInstance;
-use pocketmine\entity\effect\VanillaEffects;
 use pocketmine\entity\Location;
-use pocketmine\entity\object\PrimedTNT;
-use pocketmine\item\Armor;
-use pocketmine\item\enchantment\EnchantmentInstance;
-use pocketmine\item\enchantment\VanillaEnchantments;
-use pocketmine\item\Item;
-use pocketmine\item\Sword;
-use pocketmine\item\VanillaItems;
 use pocketmine\math\Vector3;
 use pocketmine\player\GameMode;
 use pocketmine\player\Player;
-use pocketmine\plugin\PluginBase;
 use pocketmine\world\Position;
 use pocketmine\world\World;
 final class Arena{
@@ -54,7 +40,6 @@ final class Arena{
 	private int $elapsed = 0;
 	private int $suddenElapsed = 0;
 	private int $endingTimer = 0;
-	private ?string $winnerTeamId = null;
 	private array $players = [];
 	private array $spectators = [];
 	private array $respawn = [];
@@ -132,7 +117,7 @@ final class Arena{
 			'z' => $vector->getFloorZ(),
 		];
 	}
-	public static function decodeLocation(PluginBase $plugin, array $data) : ?Location{
+	public static function decodeLocation(BedWarsPlugin $plugin, array $data) : ?Location{
 		$worldName = $data['world'] ?? null;
 		$world = is_string($worldName) ? $plugin->getServer()->getWorldManager()->getWorldByName($worldName) : null;
 		if($world === null){
@@ -340,14 +325,8 @@ final class Arena{
 	public function isRunning() : bool{
 		return $this->state === self::STATE_RUNNING || $this->state === self::STATE_SUDDEN;
 	}
-	public function getParticipantNames() : array{
-		return array_keys($this->players);
-	}
 	public function getPlayerCount() : int{
 		return count($this->players);
-	}
-	public function getSpectatorCount() : int{
-		return count($this->spectators);
 	}
 	public function getPlayerTeamId(Player $player) : ?string{
 		return $this->players[strtolower($player->getName())] ?? null;
@@ -365,12 +344,6 @@ final class Arena{
 	public function isInArena(Player $player) : bool{
 		$name = strtolower($player->getName());
 		return isset($this->players[$name]) || isset($this->spectators[$name]);
-	}
-	public function getWinnerTeamId() : ?string{
-		return $this->winnerTeamId;
-	}
-	public function getCountdown() : int{
-		return $this->countdown;
 	}
 	private function pickTeam() : ?Team{
 		$teamSize = $this->getTeamSize();
@@ -504,7 +477,6 @@ final class Arena{
 		$this->countdown = 0;
 		$this->elapsed = 0;
 		$this->suddenElapsed = 0;
-		$this->winnerTeamId = null;
 		$this->placedBlocks = [];
 		$this->respawn = [];
 		$this->protectedUntil = [];

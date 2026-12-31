@@ -1,27 +1,14 @@
 <?php
 declare(strict_types=1);
 namespace MrLemonIR\BedWarsUI\arena;
-use MrLemonIR\BedWarsUI\BedWarsPlugin;
-use MrLemonIR\BedWarsUI\entity\IronGolem;
-use MrLemonIR\BedWarsUI\entity\Minion;
-use MrLemonIR\BedWarsUI\entity\Silverfish;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\entity\effect\EffectInstance;
 use pocketmine\entity\effect\VanillaEffects;
-use pocketmine\entity\Location;
-use pocketmine\entity\object\PrimedTNT;
-use pocketmine\item\Armor;
-use pocketmine\item\enchantment\EnchantmentInstance;
-use pocketmine\item\enchantment\VanillaEnchantments;
-use pocketmine\item\Item;
-use pocketmine\item\Sword;
-use pocketmine\item\VanillaItems;
+use pocketmine\event\player\PlayerRespawnEvent;
 use pocketmine\math\Vector3;
 use pocketmine\player\GameMode;
 use pocketmine\player\Player;
-use pocketmine\plugin\PluginBase;
 use pocketmine\world\Position;
-use pocketmine\world\World;
 trait ArenaFlowTrait{
 	public function forceStop() : void{
 		if($this->state === self::STATE_WAITING){
@@ -58,7 +45,6 @@ trait ArenaFlowTrait{
 		$this->elapsed = 0;
 		$this->suddenElapsed = 0;
 		$this->countdown = 0;
-		$this->winnerTeamId = null;
 		$this->state = self::STATE_WAITING;
 		foreach($this->teams as $team){
 			$team->resetRuntime();
@@ -206,7 +192,6 @@ trait ArenaFlowTrait{
 					$member = $this->plugin->getServer()->getPlayerExact($memberName);
 					if($member !== null){
 						$this->plugin->getMsg()->send($member, 'trap.triggered');
-						$member->sendMessage($this->plugin->getMsg()->text($member, 'trap.triggered'));
 					}
 				}
 			}
@@ -265,7 +250,6 @@ trait ArenaFlowTrait{
 		if($this->state === self::STATE_ENDING || $this->state === self::STATE_WAITING){
 			return;
 		}
-		$this->winnerTeamId = $winnerTeamId;
 		$this->state = self::STATE_ENDING;
 		$this->endingTimer = max(1, (int) $this->plugin->getConfig()->getNested('game.end-delay', 10));
 		$winnerTeam = $winnerTeamId !== null ? ($this->teams[$winnerTeamId] ?? null) : null;
@@ -358,7 +342,7 @@ trait ArenaFlowTrait{
 			$this->plugin->getMsg()->send($victim, 'game.respawn-in', ['seconds' => $this->respawnSeconds]);
 		}
 	}
-	public function prepareRespawn(Player $player, \pocketmine\event\player\PlayerRespawnEvent $event) : bool{
+	public function prepareRespawn(Player $player, PlayerRespawnEvent $event) : bool{
 		$name = strtolower($player->getName());
 		if(!isset($this->players[$name]) && !isset($this->spectators[$name])){
 			return false;
